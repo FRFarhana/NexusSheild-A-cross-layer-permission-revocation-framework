@@ -1,0 +1,24 @@
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const nodes=new Map(),make=id=>({id,value:'',innerHTML:'',textContent:'',click(){},getContext(){return new Proxy({},{get(t,k){return typeof t[k]==='undefined'?()=>{}:t[k]},set(t,k,v){t[k]=v;return true}})},width:1000,height:300});
+let timer=null;let doc={getElementById(id){if(!nodes.has(id))nodes.set(id,make(id));return nodes.get(id)},createElement:()=>make('a')},ctx=vm.createContext({document:doc,console,setTimeout:f=>f(),setInterval:f=>{timer=f;return 1},clearInterval:()=>{timer=null},Blob,URL});
+for(let f of ['engine','live','app'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx),val=(id,x)=>doc.getElementById(id).value=String(x),html=()=>doc.getElementById('app').innerHTML;
+run("go('Overview')");assert(html().includes('▶ Run'));
+for(let [k,v] of Object.entries({mode:'Initial',period:5,liveProfile:'Revocation demo',liveSeed:42,liveLimit:6,liveSpeed:5}))val(k,v);
+run('startLive()');assert.equal(run('live.steps'),1);assert.equal(run('liveState'),'Running');assert(timer);
+timer();assert.equal(run('engine.stats.unsafeAllowed'),1);
+run('pauseLive()');assert.equal(timer,null);assert.equal(run('liveState'),'Paused');
+run('stepLive()');assert.equal(run('live.steps'),3);assert.equal(run('engine.stats.unsafeAllowed'),2);
+run('startLive()');assert.equal(run('live.steps'),4);
+while(timer)timer();
+assert.equal(run('liveState'),'Completed');assert.equal(run('live.steps'),6);assert.equal(run('engine.stats.unsafeAllowed'),3);
+val('mode','CRAC');run('applyMode()');assert.equal(run('live.steps'),0);assert.equal(run('engine.stats.unsafeAllowed'),0);
+run('startLive()');run("go('Permission Matrix')");assert.equal(timer,null);assert.equal(run('liveState'),'Paused');
+run("go('Overview');reset('CRAC')");
+for(let v of run('Object.keys(views)')){run('go('+JSON.stringify(v)+')');assert(html().includes('<h1>'));assert(html().length>200)}
+run("go('Permission Matrix');permission('P1','F1','write');go('File Descriptors');use('P1-F1-write-Descriptor')");assert(html().includes('DENY'));
+run("go('Revocation Scenarios');runScenario('io')");assert(html().includes('Scenario results'));
+run("go('Dependency Graph')");val('gp','P1');val('gf','F1');val('gr','read');run('graphSelect()');assert(doc.getElementById('graphDetail').innerHTML.includes('Descriptor'));
+run("go('Experiment Lab')");for(let [k,v] of Object.entries({es:42,ee:100,eu:4,ef:5,ep:5,profile:'mixed',er:3}))val(k,v);run('runExp()');assert.equal(run('rows.length'),15);assert(html().includes('15 trials completed'));run("exportExp('csv');exportExp('json')");
+run("go('Audit Trail');exportAudit()");
+console.log('PASS: 13 view renderers, policy update, descriptor access, I/O scenario, graph inspection, 15 policy trials and export handlers.');

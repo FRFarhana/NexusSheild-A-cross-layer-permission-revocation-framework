@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NexusShield | Permission Research Console</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brandmark" aria-hidden="true"><span>NS</span></div>
+      <div>NexusShield<small>SECURITY RESEARCH</small></div>
+    </div>
+    <nav id="nav" aria-label="Research modules"></nav>
+    <div class="environment"><span class="statusdot"></span> Offline simulation <small>Not a live operating system</small></div>
+  </aside>
+  <main>
+    <header class="workspace-bar">
+      <div id="crumb">Overview</div>
+      <div id="session" class="session" aria-label="Current simulation state"></div>
+    </header>
+    <section id="app" aria-label="Active research module"></section>
+    <footer>Operating system protection research <span>All identities, files and operations are simulated.</span></footer>
+  </main>
+  <script src="js/engine.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

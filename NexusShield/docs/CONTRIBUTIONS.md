@@ -1,0 +1,2 @@
+# Attribution and contributions
+The student selected the project direction and requirement to avoid scheduling topics. AI assistance (OpenAI ChatGPT) was used for implementation, documentation, testing and benchmark execution. The student should review, test, extend and explain their actual contribution in accordance with university rules. CRAC is an experimental comparative design rather than a claimed original breakthrough.
